@@ -1,0 +1,27 @@
+# Local-only material — never committed (see SECURITY_AND_PRIVACY.md §6)
+local/
+
+# Raw conversation exports and dumps
+conversations/
+*.export.json
+chatgpt-export*/
+claude-export*/
+
+# Environment and credentials — must never exist here, ignored as a backstop
+.env
+.env.*
+*.pem
+*.key
+
+# Editor / OS noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~
+
+# Derived indexes (rebuildable; Markdown is the source of truth)
+.index/
+*.sqlite
+*.faiss

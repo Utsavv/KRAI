@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://krai.dev/schemas/decision.schema.json",
+  "title": "KRAI Decision",
+  "description": "A choice made between alternatives, with context and rationale. Mirrors the decision-log entry format (SPECIFICATION.md section 3.2, skill/references/decision_log_schema.md).",
+  "type": "object",
+  "required": ["id", "date", "category", "state", "context", "problem", "decision", "why", "alternatives_considered", "trade_offs"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "pattern": "^D-[0-9]{4}$", "description": "Permanent, monotonic, never reused." },
+    "date": { "type": "string", "format": "date" },
+    "category": {
+      "type": "string",
+      "enum": ["architecture", "coding", "tooling", "process", "leadership", "product"]
+    },
+    "state": {
+      "type": "string",
+      "enum": ["proposed", "accepted", "superseded", "retired"]
+    },
+    "superseded_by": {
+      "type": "string",
+      "pattern": "^D-[0-9]{4}$",
+      "description": "Required when state is 'superseded'."
+    },
+    "context": { "type": "string", "description": "The situation that forced the choice." },
+    "problem": { "type": "string", "description": "The specific question answered." },
+    "decision": { "type": "string", "description": "What was chosen, active voice, with scope." },
+    "why": { "type": "string", "description": "The actual rationale as stated, not reconstructed." },
+    "alternatives_considered": {
+      "type": "array",
+      "minItems": 1,
+      "description": "A decision with no alternatives is a description (GOVERNANCE.md).",
+      "items": {
+        "type": "object",
+        "required": ["option", "why_rejected"],
+        "additionalProperties": false,
+        "properties": {
+          "option": { "type": "string" },
+          "why_rejected": { "type": "string" }
+        }
+      }
+    },
+    "trade_offs": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string" }
+    },
+    "risks_accepted": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["risk"],
+        "additionalProperties": false,
+        "properties": {
+          "risk": { "type": "string" },
+          "mitigation": { "type": "string" }
+        }
+      }
+    },
+    "expected_outcome": { "type": "string", "description": "Checkable prediction, ideally with a review horizon." },
+    "actual_outcome": { "type": "string", "description": "Filled in later; omit or 'pending' until known." },
+    "follow_up_actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["action"],
+        "additionalProperties": false,
+        "properties": {
+          "action": { "type": "string" },
+          "done": { "type": "boolean", "default": false }
+        }
+      }
+    },
+    "related_projects": { "type": "array", "items": { "type": "string" } },
+    "related_technologies": { "type": "array", "items": { "type": "string" } },
+    "related_decisions": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^D-[0-9]{4}$" }
+    },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+      "uniqueItems": true
+    },
+    "adr": { "type": "string", "description": "Repo-relative path to the ADR file, if one exists." },
+    "weekly_entry": { "type": "string", "pattern": "^[0-9]{4}-W[0-9]{2}$", "description": "Week the decision was captured in." }
+  },
+  "if": { "properties": { "state": { "const": "superseded" } } },
+  "then": { "required": ["superseded_by"] }
+}

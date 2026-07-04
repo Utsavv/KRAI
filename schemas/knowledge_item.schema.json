@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://krai.dev/schemas/knowledge_item.schema.json",
+  "title": "KRAI Knowledge Item",
+  "description": "An atomic unit of durable knowledge: a pattern, lesson, preference, or fact. Lives inside domain/memory files as structured sections; this schema defines its extractable form (SPECIFICATION.md section 3.3).",
+  "type": "object",
+  "required": ["id", "type", "statement", "sources"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^K-[A-Z]+-[0-9]{3}$",
+      "description": "Domain-prefixed ID, e.g. K-ARCH-004. Permanent, never reused."
+    },
+    "type": {
+      "type": "string",
+      "enum": ["pattern", "lesson", "preference", "fact", "recurring-problem", "correction"],
+      "description": "'correction' = something previously believed, now known wrong (high value)."
+    },
+    "domain": {
+      "type": "string",
+      "description": "Domain file the item lives in, e.g. 'architecture' for domains/architecture.md."
+    },
+    "statement": {
+      "type": "string",
+      "description": "The knowledge itself, one to three sentences, self-contained."
+    },
+    "detail": {
+      "type": "string",
+      "description": "Optional elaboration: when it applies, when it does not, how it was validated."
+    },
+    "status": {
+      "type": "string",
+      "enum": ["active", "candidate", "deprecated"],
+      "default": "active",
+      "description": "'candidate' = extracted but not yet validated in practice."
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Weekly entries and/or decisions this item derives from, e.g. ['2026-W01', 'D-0001'].",
+      "items": { "type": "string", "pattern": "^([0-9]{4}-W[0-9]{2}|D-[0-9]{4})$" }
+    },
+    "related_projects": { "type": "array", "items": { "type": "string" } },
+    "related_technologies": { "type": "array", "items": { "type": "string" } },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+      "uniqueItems": true
+    }
+  }
+}

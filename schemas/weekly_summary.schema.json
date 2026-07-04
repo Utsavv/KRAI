@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://krai.dev/schemas/weekly_summary.schema.json",
+  "title": "KRAI Weekly Summary",
+  "description": "One record per ISO week of extracted knowledge. Mirrors the Markdown template in weekly/TEMPLATE.md; intended for frontmatter and future automation (SPECIFICATION.md section 3.1).",
+  "type": "object",
+  "required": ["id", "date_range", "executive_summary", "decisions", "items_discarded"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-W[0-9]{2}$",
+      "description": "ISO week identifier, e.g. 2026-W01."
+    },
+    "date_range": {
+      "type": "object",
+      "required": ["start", "end"],
+      "additionalProperties": false,
+      "properties": {
+        "start": { "type": "string", "format": "date" },
+        "end": { "type": "string", "format": "date" }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "description": "Which AI tools/conversations were harvested, e.g. ['chatgpt', 'claude'].",
+      "items": { "type": "string" }
+    },
+    "tags": { "$ref": "#/$defs/tags" },
+    "executive_summary": {
+      "type": "string",
+      "description": "3-5 sentences; the week in brief."
+    },
+    "active_focus_areas": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "decisions": {
+      "type": "array",
+      "description": "IDs of decisions made this week; full records live in the decision log. Empty array = none.",
+      "items": { "$ref": "#/$defs/decision_id" }
+    },
+    "sections": {
+      "type": "object",
+      "description": "Per-category notes; keys match the weekly template sections.",
+      "additionalProperties": false,
+      "properties": {
+        "architecture_discussions": { "$ref": "#/$defs/notes" },
+        "coding_patterns": { "$ref": "#/$defs/notes" },
+        "leadership_conversations": { "$ref": "#/$defs/notes" },
+        "project_management_notes": { "$ref": "#/$defs/notes" },
+        "ai_experiments": { "$ref": "#/$defs/notes" }
+      }
+    },
+    "lessons_learned": { "$ref": "#/$defs/notes" },
+    "open_questions": { "$ref": "#/$defs/notes" },
+    "ideas_to_revisit": { "$ref": "#/$defs/notes" },
+    "items_discarded": {
+      "type": "array",
+      "description": "What was deliberately not extracted, and why. Mandatory (may be empty only if explicitly none).",
+      "items": { "type": "string" }
+    },
+    "domain_files_updated": {
+      "type": "array",
+      "description": "Repo-relative paths of domain/memory files updated during routing.",
+      "items": { "type": "string" }
+    }
+  },
+  "$defs": {
+    "decision_id": { "type": "string", "pattern": "^D-[0-9]{4}$" },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+      "uniqueItems": true
+    },
+    "notes": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

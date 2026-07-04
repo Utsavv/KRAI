@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://krai.dev/schemas/relationship.schema.json",
+  "title": "KRAI Relationship",
+  "description": "A typed link (triple) between two KRAI records or entities. At Levels 1-2 relationships exist as Markdown links; this schema defines the extracted graph form targeted by Level 3 (SPECIFICATION.md section 3.4, graph/relationships.md).",
+  "type": "object",
+  "required": ["subject", "predicate", "object", "source"],
+  "additionalProperties": false,
+  "properties": {
+    "subject": {
+      "$ref": "#/$defs/node_ref",
+      "description": "ID of the source node."
+    },
+    "predicate": {
+      "type": "string",
+      "description": "Relationship type from the controlled vocabulary in graph/relationships.md.",
+      "enum": [
+        "supersedes",
+        "conflicts-with",
+        "relates-to",
+        "decided-in",
+        "learned-from",
+        "belongs-to-domain",
+        "uses-technology",
+        "part-of-project",
+        "derived-from",
+        "supports",
+        "blocks",
+        "revisits"
+      ]
+    },
+    "object": {
+      "$ref": "#/$defs/node_ref",
+      "description": "ID of the target node."
+    },
+    "source": {
+      "type": "string",
+      "description": "Traceability: repo-relative file path (optionally #anchor) the relationship was extracted from, e.g. 'decisions/decision_log.md#d-0007'."
+    },
+    "confidence": {
+      "type": "string",
+      "enum": ["stated", "implied"],
+      "default": "stated",
+      "description": "'stated' = explicit in the text; 'implied' = directly inferable. Speculative links must not be extracted."
+    },
+    "note": {
+      "type": "string",
+      "description": "Optional qualifier, e.g. why D-0009 supersedes D-0003."
+    },
+    "created": { "type": "string", "format": "date" }
+  },
+  "$defs": {
+    "node_ref": {
+      "type": "string",
+      "pattern": "^(D-[0-9]{4}|K-[A-Z]+-[0-9]{3}|[0-9]{4}-W[0-9]{2}|E-[a-z0-9]+(-[a-z0-9]+)*)$",
+      "description": "Decision (D-####), knowledge item (K-XXX-###), weekly entry (YYYY-WWW), or entity (E-slug)."
+    }
+  }
+}
